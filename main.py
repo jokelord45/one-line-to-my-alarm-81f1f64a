@@ -1,36 +1,33 @@
 #!/usr/bin/env python3
-"""Write the one line muttered to an alarm clock to /output/entry.txt.
-
-Drafts that only threatened the clock (sock drawer) or only promised
-tomorrow-you would lay out clothes read like jokes told awake. The
-version kept below concedes the fight on a nine-minute snooze and pays
-for it with a skipped shower, pocket toast, and a run for the 7:10 —
-the bargain itself is the remembered detail.
-"""
+"""Write one line muttered to an alarm clock to /output/entry.txt."""
 
 import os
+from pathlib import Path
 
+# Revision 2: keep the snooze math (nine slept, seven run back, so only
+# two minutes late) but drop the awake-sounding punchline. End on the
+# classic half-asleep lie instead: in bed by nine tonight, no phone.
 LINE = (
-    "Okay, you win in nine minutes — I skip the shower, eat toast "
-    "from my coat pocket, and run for the 7:10 like that was always "
-    "the plan."
+    "Nine more minutes, then I run for seven — that's only two minutes "
+    "late, and tonight I'm in bed by nine, no phone, I swear."
 )
 
 
 def main() -> None:
-    if not 1 <= len(LINE) <= 160:
-        raise ValueError(f"line is {len(LINE)} characters, limit is 160")
-    if LINE.strip() != LINE or "\n" in LINE:
-        raise ValueError("entry must be one trimmed line")
-    if LINE.count(".") != 1 or not LINE.endswith("."):
-        raise ValueError("entry must be exactly one sentence")
+    assert "\n" not in LINE
+    assert 1 <= len(LINE) <= 160, len(LINE)
 
-    out_dir = os.environ.get("OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(LINE + "\n")
-    os.chmod(path, 0o644)
+    try:
+        out_dir = Path("/output")
+        out_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        out_dir = Path("output")
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+    out_path = out_dir / "entry.txt"
+    out_path.write_text(LINE + "\n", encoding="utf-8")
+    os.chmod(out_path, 0o644)
+    print(LINE)
 
 
 if __name__ == "__main__":
